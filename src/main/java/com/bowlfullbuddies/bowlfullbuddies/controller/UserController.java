@@ -7,7 +7,9 @@ import org.springframework.web.bind.annotation.*;
 import com.bowlfullbuddies.bowlfullbuddies.config.JwtUtil;
 import com.bowlfullbuddies.bowlfullbuddies.dto.LoginRequest;
 import com.bowlfullbuddies.bowlfullbuddies.dto.LoginResponse;
+import com.bowlfullbuddies.bowlfullbuddies.dto.UserDto;
 import com.bowlfullbuddies.bowlfullbuddies.entity.customer.Users;
+import com.bowlfullbuddies.bowlfullbuddies.mapper.UserMapper;
 import com.bowlfullbuddies.bowlfullbuddies.service.UserService;
 
 @RestController
@@ -25,7 +27,9 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody Users user) {
         try {
-            return ResponseEntity.ok(userService.registerUser(user));
+            Users registeredUser = userService.registerUser(user);
+            UserDto response = UserMapper.toDto(registeredUser);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException ex) {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }

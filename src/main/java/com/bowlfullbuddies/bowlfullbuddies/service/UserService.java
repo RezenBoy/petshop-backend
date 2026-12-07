@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.bowlfullbuddies.bowlfullbuddies.dto.AddressDto;
 import com.bowlfullbuddies.bowlfullbuddies.dto.UpdateUserRequest;
@@ -48,7 +50,9 @@ public class UserService {
         // 1️⃣ Check if email exists
         Users existingUser = userRepository.findByAddressEmbeddableEmail(user.getAddressEmbeddable().getEmail());
         if (existingUser != null) {
-            throw new RuntimeException("Account with this email already exists. Please login.");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Account with this email already exists. Please login.");
         }
 
         // 2️⃣ Encode password before saving

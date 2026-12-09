@@ -31,83 +31,69 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-            .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.disable())
 
-            .cors(Customizer.withDefaults())
+                .cors(Customizer.withDefaults())
 
-            .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> auth
 
-                // Allow CORS preflight requests
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Allow CORS preflight requests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Public authentication endpoints
-                .requestMatchers(HttpMethod.POST,
-                    "/api/users/register",
-                    "/api/users/login"
-                ).permitAll()
+                        // Public authentication endpoints
+                        .requestMatchers(HttpMethod.POST,
+                            
+                                "/api/users/register",
+                                "/api/users/login")
+                        .permitAll()
 
-                // Guest checkout
-                .requestMatchers(HttpMethod.POST,
-                    "/api/user/orders/checkout"
-                ).permitAll()
+                        // Guest checkout
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/user/orders/checkout")
+                        .permitAll()
 
-                // Public resources
-                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
+                        // Public resources
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
 
-                // All remaining endpoints require authentication
-                .anyRequest().authenticated()
-            )
+                        // All remaining endpoints require authentication
+                        .anyRequest().authenticated())
 
-            .sessionManagement(sm ->
-                sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-            .formLogin(form -> form.disable())
-            .httpBasic(basic -> basic.disable());
+                .formLogin(form -> form.disable())
+                .httpBasic(basic -> basic.disable());
 
         http.addFilterBefore(
-            jwtFilter,
-            UsernamePasswordAuthenticationFilter.class
-        );
+                jwtFilter,
+                UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
-            "http://localhost:3000",
-            "https://pashora.in",
-            "https://www.pashora.in"
-        ));
+                "http://localhost:3000",
+                "https://pashora.in",
+                "https://www.pashora.in"));
 
         config.setAllowedMethods(List.of(
-            "GET",
-            "POST",
-            "PUT",
-            "PATCH",
-            "DELETE",
-            "OPTIONS"
-        ));
+                "GET", "POST", "PUT", "DELETE", "OPTIONS"));
 
         config.setAllowedHeaders(List.of(
-            "Authorization",
-            "Content-Type",
-            "Accept",
-            "X-Requested-With"
-        ));
+                "Authorization",
+                "Content-Type",
+                "Accept",
+                "X-Requested-With"));
 
         config.setExposedHeaders(List.of("Authorization"));
-
         config.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source =
-            new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration("/**", config);
 

@@ -3,7 +3,6 @@ package com.bowlfullbuddies.bowlfullbuddies.entity.admin;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -14,6 +13,7 @@ import lombok.Setter;
 @Setter
 @Table(name = "product_category")
 public class ProductCategory {
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -31,6 +31,7 @@ public class ProductCategory {
 			return true;
 		if (!(o instanceof ProductCategory))
 			return false;
+
 		ProductCategory other = (ProductCategory) o;
 		return id != null && id.equals(other.getId());
 	}
@@ -39,5 +40,4 @@ public class ProductCategory {
 	public int hashCode() {
 		return getClass().hashCode();
 	}
-
 }

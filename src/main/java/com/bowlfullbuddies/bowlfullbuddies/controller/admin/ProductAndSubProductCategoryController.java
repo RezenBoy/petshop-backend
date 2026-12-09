@@ -6,11 +6,13 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.bowlfullbuddies.bowlfullbuddies.entity.admin.ProductCategory;
+import com.bowlfullbuddies.bowlfullbuddies.dto.CategoryResponseDTO;
 import com.bowlfullbuddies.bowlfullbuddies.entity.admin.ProductSubCategory;
 import com.bowlfullbuddies.bowlfullbuddies.service.ProductAndSubProductCategoryService;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -23,10 +25,22 @@ public class ProductAndSubProductCategoryController {
 
     // ------------------ CATEGORY APIs ------------------
 
-    @GetMapping
-    public ResponseEntity<List<ProductCategory>> getAllCategories() {
-        return ResponseEntity.ok(productCatAndSubCatService.findAllProductCatList());
-    }
+@GetMapping
+@Transactional(readOnly = true)
+public ResponseEntity<List<CategoryResponseDTO>> getAllCategories() {
+
+    List<CategoryResponseDTO> categories =
+        productCatAndSubCatService.findAllProductCatList()
+            .stream()
+            .map(category -> new CategoryResponseDTO(
+                category.getId(),
+                category.getCategoryName(),
+                category.getDescription()
+            ))
+            .toList();
+
+    return ResponseEntity.ok(categories);
+}
 
     // @PostMapping(consumes = "application/json")
     // public ResponseEntity<ProductCategory> createCategory(@RequestBody ProductCategory productCategory) {

@@ -2,6 +2,7 @@ package com.bowlfullbuddies.bowlfullbuddies.entity.admin;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
@@ -21,7 +22,7 @@ public class ProductCategory {
 	private String description;
 
 	@OneToMany(mappedBy = "productCategory", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "category-subcategory")
+	@JsonIgnore
 	private List<ProductSubCategory> subCategories;
 
 	@Override

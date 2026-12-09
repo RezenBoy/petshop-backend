@@ -3,6 +3,7 @@ package com.bowlfullbuddies.bowlfullbuddies.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bowlfullbuddies.bowlfullbuddies.entity.admin.ProductCategory;
 import com.bowlfullbuddies.bowlfullbuddies.entity.admin.ProductSubCategory;
@@ -19,9 +20,9 @@ public class ProductAndSubProductCategoryService {
     private final ProductSubCategoryRepository productSubCategoryRepository;
 
     // ------------------ CATEGORY ------------------
-
+    @Transactional(readOnly = true)
     public List<ProductCategory> findAllProductCatList() {
-        return productCategoryRepository.findAll();
+        return productCategoryRepository.findAllWithSubCategories();
     }
 
     // public ProductCategory saveProductCat(ProductCategory productCategory) {

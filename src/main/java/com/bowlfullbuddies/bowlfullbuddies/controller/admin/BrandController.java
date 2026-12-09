@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/admin/brands")
-@CrossOrigin(origins = "http://localhost:3000")
+
 @RequiredArgsConstructor
 @PreAuthorize("hasAuthority('ADMIN')")
 public class BrandController {

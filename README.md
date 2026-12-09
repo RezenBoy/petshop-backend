@@ -238,7 +238,6 @@ server.port=8081
 If the frontend cannot reach the backend due to cross-origin restrictions, annotate the relevant controller(s) with:
 
 ```java
-@CrossOrigin(origins = "http://localhost:3000")
 ```
 
 ---

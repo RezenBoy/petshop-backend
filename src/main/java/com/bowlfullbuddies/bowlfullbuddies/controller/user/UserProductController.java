@@ -12,7 +12,6 @@
 
         @RestController
         @RequestMapping("/api/products")
-        @CrossOrigin(origins = "http://localhost:3000")
         @RequiredArgsConstructor
         public class UserProductController {
 

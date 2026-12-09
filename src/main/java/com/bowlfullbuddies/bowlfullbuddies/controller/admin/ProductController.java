@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/products")
-@CrossOrigin(origins = "http://localhost:3000")
 @RequiredArgsConstructor
 @PreAuthorize("hasAuthority('ADMIN')")
 public class ProductController {

@@ -1,4 +1,7 @@
+
 package com.bowlfullbuddies.bowlfullbuddies.config;
+
+import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,56 +20,97 @@ import com.bowlfullbuddies.bowlfullbuddies.filter.JwtFilter;
 
 import lombok.RequiredArgsConstructor;
 
-import java.util.List;
-
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtFilter jwtFilter; // injected
+    private final JwtFilter jwtFilter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
-                .cors(Customizer.withDefaults())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/users/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/user/orders/checkout").permitAll() // Allow guest
-                                                                                                   // checkout
-                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll() // Allow HTML <img> tags to fetch
-                                                                                    // files!
-                        .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll() // Allow public shoppers to see
-                                                                                         // products
-                        .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
-                        .anyRequest().authenticated() // require auth for other endpoints
-                )
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .formLogin(form -> form.disable())
-                .httpBasic(basic -> basic.disable());
 
-        // ensure our JwtFilter runs before Spring's username/password auth filter
-        http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        http
+            .csrf(csrf -> csrf.disable())
+
+            .cors(Customizer.withDefaults())
+
+            .authorizeHttpRequests(auth -> auth
+
+                // Allow CORS preflight requests
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                // Public authentication endpoints
+                .requestMatchers(HttpMethod.POST,
+                    "/api/users/register",
+                    "/api/users/login"
+                ).permitAll()
+
+                // Guest checkout
+                .requestMatchers(HttpMethod.POST,
+                    "/api/user/orders/checkout"
+                ).permitAll()
+
+                // Public resources
+                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
+
+                // All remaining endpoints require authentication
+                .anyRequest().authenticated()
+            )
+
+            .sessionManagement(sm ->
+                sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+
+            .formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable());
+
+        http.addFilterBefore(
+            jwtFilter,
+            UsernamePasswordAuthenticationFilter.class
+        );
 
         return http.build();
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration config = new CorsConfiguration();
+
         config.setAllowedOrigins(List.of(
-                "http://localhost:3000",
-                "https://petshop-frontend-gray.vercel.app"));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        // explicitly allow Authorization header (safer than relying on "*")
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));
+            "http://localhost:3000",
+            "https://pashora.in",
+            "https://www.pashora.in"
+        ));
+
+        config.setAllowedMethods(List.of(
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "OPTIONS"
+        ));
+
+        config.setAllowedHeaders(List.of(
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "X-Requested-With"
+        ));
+
         config.setExposedHeaders(List.of("Authorization"));
+
         config.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+
         source.registerCorsConfiguration("/**", config);
+
         return source;
     }
 }

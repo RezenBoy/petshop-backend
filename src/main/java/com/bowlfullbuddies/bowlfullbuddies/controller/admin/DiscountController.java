@@ -11,7 +11,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/admin/discounts")
-@CrossOrigin(origins = "http://localhost:3000")
 @RequiredArgsConstructor
 @PreAuthorize("hasAuthority('ADMIN')")
 public class DiscountController {

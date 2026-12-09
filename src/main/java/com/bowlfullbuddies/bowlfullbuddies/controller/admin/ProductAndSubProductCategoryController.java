@@ -15,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/admin/categories")
-@CrossOrigin(origins = "http://localhost:3000")
 @RequiredArgsConstructor
 @PreAuthorize("hasAuthority('ADMIN')")
 public class ProductAndSubProductCategoryController {

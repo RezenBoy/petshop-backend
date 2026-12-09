@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/admin/tax")
-@CrossOrigin(origins = "http://localhost:3000") // allow React frontend
 @RequiredArgsConstructor
 @PreAuthorize("hasAuthority('ADMIN')")
 public class TaxController {

@@ -50,14 +50,15 @@ public class UserProductController {
 
         // Convert Product entity to DTO
 
-        private ProductResponseDTO convertToDTO(Product p) {
+        ProductResponseDTO convertToDTO(Product p) {
 
                 return new ProductResponseDTO(
                                 p.getId(),
                                 p.getProductName(),
                                 p.getDescription(),
                                 p.getMrp(),
-                                p.getCostPrice(),
+                                // Public price must not expose the internal cost price.
+                                p.getMrp(),
                                 p.getQuantity(),
 
                                 p.getBrand() != null

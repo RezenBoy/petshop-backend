@@ -4,12 +4,15 @@ import com.bowlfullbuddies.bowlfullbuddies.dto.ProductRequestDTO;
 import com.bowlfullbuddies.bowlfullbuddies.entity.admin.*;
 import com.bowlfullbuddies.bowlfullbuddies.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.*;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +23,9 @@ public class ProductService {
     private final BrandRepository brandRepository;
     private final TaxRepository taxRepository;
     private final ProductImagesRepository productImagesRepository;
+
+    @Value("${app.upload-dir:uploads}")
+    private String uploadDirectory;
 
     /**
      * ✅ Create new product with all details and image URLs
@@ -69,26 +75,12 @@ public class ProductService {
         // ✅ Save image URLs if provided
         if (images != null && !images.isEmpty()) {
             try {
-                // ✅ Create uploads directory once
-                Path uploadDir = Paths.get("uploads");
-                if (!Files.exists(uploadDir)) {
-                    Files.createDirectories(uploadDir);
-                }
-
-                // ✅ Save each image
                 for (MultipartFile file : images) {
-                    String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-                    Path filePath = uploadDir.resolve(fileName);
-                    Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-
-                    // ✅ Create ProductImages entry
                     ProductImages productImage = new ProductImages();
                     productImage.setProduct(savedProduct);
-                    productImage.setImageUrl("/uploads/" + fileName);
-
+                    productImage.setImageUrl(storeImage(file));
                     productImagesRepository.save(productImage);
                 }
-
             } catch (IOException e) {
                 throw new RuntimeException("Failed to save images", e);
             }
@@ -166,7 +158,7 @@ public class ProductService {
                 try {
                     ProductImages productImage = new ProductImages();
                     productImage.setProduct(existing);
-                    productImage.setImageUrl("/uploads/" + file.getOriginalFilename());
+                    productImage.setImageUrl(storeImage(file));
 
                     productImagesRepository.save(productImage);
                 } catch (Exception e) {
@@ -176,5 +168,27 @@ public class ProductService {
         }
 
         return productRepository.save(existing);
+    }
+
+    String storeImage(MultipartFile file) throws IOException {
+        Path uploadPath = Paths.get(uploadDirectory).toAbsolutePath().normalize();
+        Files.createDirectories(uploadPath);
+
+        String originalName = file.getOriginalFilename();
+        if (originalName == null || originalName.isBlank()) {
+            originalName = "image";
+        }
+        originalName = originalName.replace('\\', '/');
+        originalName = originalName.substring(originalName.lastIndexOf('/') + 1);
+        String fileName = UUID.randomUUID() + "_" + originalName;
+        Path filePath = uploadPath.resolve(fileName).normalize();
+        if (!filePath.startsWith(uploadPath)) {
+            throw new IOException("Invalid upload file name");
+        }
+
+        try (InputStream input = file.getInputStream()) {
+            Files.copy(input, filePath, StandardCopyOption.REPLACE_EXISTING);
+        }
+        return "/uploads/" + fileName;
     }
 }

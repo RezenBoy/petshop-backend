@@ -57,7 +57,8 @@ public class ProductService {
             product.setBrand(brand);
         }
 
-        if (dto.getTaxId() != null) {
+        // The frontend converts an empty optional tax selection to 0 when building JSON.
+        if (isTaxSelected(dto.getTaxId())) {
             Tax tax = taxRepository.findById(dto.getTaxId())
                     .orElseThrow(() -> new RuntimeException("Invalid tax ID"));
             product.setTax(tax);
@@ -139,9 +140,12 @@ public class ProductService {
                     .orElseThrow(() -> new RuntimeException("Brand not found")));
         }
 
-        if (dto.getTaxId() != null) {
+        // Treat an empty optional selection as clearing the product's tax.
+        if (isTaxSelected(dto.getTaxId())) {
             existing.setTax(taxRepository.findById(dto.getTaxId())
                     .orElseThrow(() -> new RuntimeException("Tax not found")));
+        } else {
+            existing.setTax(null);
         }
 
         if (dto.getProductSubCategoryId() != null) {
@@ -190,5 +194,9 @@ public class ProductService {
             Files.copy(input, filePath, StandardCopyOption.REPLACE_EXISTING);
         }
         return "/uploads/" + fileName;
+    }
+
+    static boolean isTaxSelected(Long taxId) {
+        return taxId != null && taxId != 0L;
     }
 }
